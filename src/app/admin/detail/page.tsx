@@ -56,7 +56,8 @@ function AdminDetailContent() {
         const response = await fetch(`/api/admin/applications/${id}`)
         
         if (response.status === 401) {
-          router.push('/admin/login')
+          const currentUrl = window.location.pathname + window.location.search
+          router.push(`/admin/login?redirect=${encodeURIComponent(currentUrl)}`)
           return
         }
 

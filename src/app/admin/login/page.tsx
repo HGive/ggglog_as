@@ -1,12 +1,15 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Input } from '@/components/Input'
 import { Button } from '@/components/Button'
+import { Suspense } from 'react'
 
-export default function AdminLoginPage() {
+function AdminLoginForm() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const redirect = searchParams.get('redirect')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [formData, setFormData] = useState({
@@ -45,7 +48,8 @@ export default function AdminLoginPage() {
         throw new Error(data.message || '로그인에 실패했습니다')
       }
 
-      router.push('/admin/dashboard')
+      // redirect 파라미터가 있으면 원래 페이지로, 없으면 대시보드로
+      router.push(redirect || '/admin/dashboard')
     } catch (error) {
       setError(error instanceof Error ? error.message : '로그인 중 오류가 발생했습니다')
     } finally {
@@ -95,5 +99,13 @@ export default function AdminLoginPage() {
         </form>
       </div>
     </div>
+  )
+}
+
+export default function AdminLoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
+      <AdminLoginForm />
+    </Suspense>
   )
 }
